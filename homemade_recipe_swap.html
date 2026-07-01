@@ -1,0 +1,2405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Homemade</title>
+  <style>
+    :root {
+      --blue: #0066cc;
+      --blue-hover: #0055b3;
+      --blue-soft: #eef4fc;
+      --blue-border: #b3d4f5;
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --ink: #111827;
+      --ink-secondary: #6b7280;
+      --ink-tertiary: #9ca3af;
+      --border: #e8eaed;
+      --border-light: #f0f1f3;
+      --green: #16a34a;
+      --green-soft: #ecfdf3;
+      --radius-xl: 24px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+      --shell: 430px;
+      --spring: cubic-bezier(0.32, 0.72, 0, 1);
+      --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+      --tab-h: 56px;
+      --safe-b: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { -webkit-text-size-adjust: 100%; height: 100%; }
+
+    body {
+      font-family: var(--font);
+      font-size: 17px;
+      line-height: 1.47;
+      letter-spacing: -0.32px;
+      color: var(--ink);
+      background: #e8eaed;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+    button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+    .icon {
+      width: 20px; height: 20px;
+      stroke: currentColor; fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round; stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .icon--sm { width: 16px; height: 16px; stroke-width: 2; }
+    .icon--lg { width: 22px; height: 22px; }
+
+    /* ── Phone shell ── */
+    .app {
+      max-width: var(--shell);
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ── Header ── */
+    .header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px 10px;
+      background: var(--bg);
+    }
+
+    .header__brand {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      color: var(--ink);
+    }
+
+    .header__demo {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--blue);
+      background: var(--blue-soft);
+      padding: 5px 11px;
+      border-radius: 99px;
+    }
+
+    /* ── Scroll main ── */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 0 20px;
+      padding-bottom: calc(var(--tab-h) + var(--safe-b) + 52px);
+    }
+
+    .panel { display: none; animation: fadeIn 0.35s var(--ease) both; }
+    .panel.is-active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Section labels ── */
+    .label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-tertiary);
+      margin-bottom: 10px;
+    }
+
+    /* ── Recipe hero ── */
+    .recipe-hero { margin-bottom: 24px; padding-top: 4px; }
+
+    .recipe-hero h1 {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .recipe-hero__meta {
+      font-size: 15px;
+      color: var(--ink-secondary);
+      margin-bottom: 14px;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .chip {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 99px;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 16px;
+      overflow: hidden;
+      animation: cardIn 0.4s var(--ease) both;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card__head {
+      padding: 16px 18px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-tertiary);
+    }
+
+    /* ── Ingredient rows ── */
+    .ing-list { list-style: none; }
+
+    .ing-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-top: 1px solid var(--border-light);
+      transition: background 0.15s ease;
+    }
+
+    .ing-row:first-child { border-top: none; }
+
+    .ing-row__icon,
+    .ing-thumb {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .food-thumb-svg {
+      width: 32px;
+      height: 32px;
+      display: block;
+    }
+
+    .ing-thumb--tomato { background: #fff0ee; }
+    .ing-thumb--milk { background: #f8f6ff; }
+    .ing-thumb--onion { background: #faf5f0; }
+    .ing-thumb--garlic { background: #f9f9f7; }
+    .ing-thumb--broth { background: #f5f0e8; }
+    .ing-thumb--oil { background: #f4f8f0; }
+    .ing-thumb--salt { background: #f7f7f7; }
+    .ing-thumb--pepper { background: #f3f3f3; }
+    .ing-thumb--herb { background: #eef6ee; }
+    .ing-thumb--yogurt { background: #f5f8ff; }
+
+    .ing-diff__icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .ing-diff__icons .ing-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+    }
+
+    .ing-diff__icons .food-thumb-svg {
+      width: 26px;
+      height: 26px;
+    }
+
+    .ing-diff__icon-arrow {
+      font-size: 11px;
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .ing-row__body { flex: 1; min-width: 0; }
+
+    .ing-row__name {
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ing-row__amt {
+      font-size: 13px;
+      color: var(--ink-tertiary);
+      margin-top: 1px;
+    }
+
+    .ing-row--selected {
+      background: var(--blue-soft);
+      outline: 1.5px solid var(--blue-border);
+      outline-offset: -1.5px;
+      border-radius: var(--radius-md);
+      margin: 4px 8px;
+      padding: 12px 10px;
+      border-top: none;
+    }
+
+    .btn-swap {
+      flex-shrink: 0;
+      min-height: 34px;
+      padding: 0 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--blue);
+      background: var(--surface);
+      border: 1.5px solid var(--blue);
+      border-radius: 99px;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-swap:hover { background: var(--blue-soft); }
+    .btn-swap:active { transform: scale(0.96); }
+    .btn-swap:disabled { opacity: 0.4; pointer-events: none; }
+
+    .show-all {
+      display: block;
+      width: 100%;
+      padding: 14px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--blue);
+      text-align: left;
+      border-top: 1px solid var(--border-light);
+      transition: background 0.15s ease;
+    }
+
+    .show-all:hover { background: var(--bg); }
+    .show-all:active { transform: scale(0.98); }
+
+    .ing-hidden { display: none; }
+    .ing-hidden.is-visible { display: block; }
+
+    /* ── Prep accordion ── */
+    .prep summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      list-style: none;
+      min-height: 52px;
+      transition: background 0.15s ease;
+    }
+
+    .prep summary::-webkit-details-marker { display: none; }
+    .prep summary:hover { background: var(--bg); }
+
+    .prep[open] summary { border-bottom: 1px solid var(--border-light); }
+
+    .prep__steps {
+      list-style: none;
+      padding: 12px 18px 16px;
+      animation: accOpen 0.3s var(--ease);
+    }
+
+    @keyframes accOpen {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .prep__steps li {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+      padding: 6px 0 6px 20px;
+      position: relative;
+    }
+
+    .prep__steps li::before {
+      content: counter(step);
+      counter-increment: step;
+      position: absolute;
+      left: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-tertiary);
+    }
+
+    .prep__steps { counter-reset: step; }
+
+    /* ── Assistant ── */
+    .chat { display: flex; flex-direction: column; gap: 16px; padding-top: 4px; }
+
+    .bubble {
+      max-width: 88%;
+      padding: 12px 16px;
+      border-radius: 20px;
+      font-size: 15px;
+      line-height: 1.45;
+      animation: bubbleIn 0.4s var(--ease) both;
+    }
+
+    @keyframes bubbleIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .bubble--user {
+      align-self: flex-end;
+      background: var(--blue);
+      color: #fff;
+      border-bottom-right-radius: 6px;
+      margin-left: auto;
+    }
+
+    .progress-card {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      animation: bubbleIn 0.35s var(--ease) both;
+    }
+
+    .progress-card.is-visible { display: block; }
+
+    .progress-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+    .progress-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--ink-tertiary);
+      min-height: 28px;
+      transition: color 0.2s ease;
+    }
+
+    .progress-item.is-active { color: var(--ink); }
+    .progress-item.is-done { color: var(--ink-secondary); }
+
+    .progress-check {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .progress-item.is-active .progress-check {
+      border-color: var(--blue);
+      border-top-color: transparent;
+      animation: spin 0.7s linear infinite;
+    }
+
+    .progress-item.is-done .progress-check {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+      animation: none;
+    }
+
+    .progress-item.is-done .progress-check svg { display: block; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Response card ── */
+    .response-card {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      animation: slideUp 0.5s var(--spring) both;
+    }
+
+    .response-card.is-visible { display: block; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .response-card__top {
+      padding: 18px 18px 14px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .response-card__main { flex: 1; min-width: 0; }
+
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--blue);
+      background: var(--blue-soft);
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .badge--fallback {
+      color: var(--ink-secondary);
+      background: var(--bg);
+    }
+
+    .response-card__title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      line-height: 1.15;
+      margin-bottom: 4px;
+    }
+
+    .suggest-swap {
+      margin: 0 18px 14px;
+      padding: 14px;
+      background: var(--bg);
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+    }
+
+    .suggest-swap__label {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-tertiary);
+      margin-bottom: 4px;
+    }
+
+    .suggest-swap__row--orig .suggest-swap__name {
+      font-size: 15px;
+      color: var(--ink-tertiary);
+      text-decoration: line-through;
+    }
+
+    .suggest-swap__row--orig .suggest-swap__amt {
+      font-size: 13px;
+      color: var(--ink-tertiary);
+      text-decoration: line-through;
+    }
+
+    .suggest-swap__arrow {
+      text-align: center;
+      font-size: 14px;
+      color: var(--blue);
+      font-weight: 600;
+      padding: 8px 0;
+    }
+
+    .suggest-swap__row--new .suggest-swap__name {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.3px;
+    }
+
+    .suggest-swap__row--new .suggest-swap__amt {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .suggest-swap__row-inner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .suggest-swap .ing-thumb {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+    }
+
+    .suggest-swap .food-thumb-svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .response-card__icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--ink-secondary);
+      flex-shrink: 0;
+    }
+
+    .response-card__section {
+      padding: 0 18px 14px;
+    }
+
+    .response-card__section dt {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-tertiary);
+      margin-bottom: 4px;
+    }
+
+    .response-card__section dd {
+      font-size: 15px;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .benefits {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 18px 16px;
+    }
+
+    .benefit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--green);
+      background: var(--green-soft);
+      padding: 6px 12px;
+      border-radius: 99px;
+    }
+
+    .benefit-pill svg { width: 14px; height: 14px; stroke: var(--green); }
+
+    .feedback {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-top: 1px solid var(--border-light);
+      font-size: 14px;
+      color: var(--ink-tertiary);
+    }
+
+    .feedback__btns { display: flex; gap: 8px; margin-left: auto; }
+
+    .feedback__btn {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--ink-secondary);
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .feedback__btn:hover {
+      background: var(--bg);
+      transform: translateY(-1px);
+    }
+
+    .feedback__btn:active { transform: scale(0.96); }
+
+    .fallback-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-top: 4px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .toggle {
+      width: 44px; height: 26px;
+      background: var(--border);
+      border-radius: 99px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .toggle.is-on { background: var(--blue); }
+
+    .toggle::after {
+      content: "";
+      position: absolute;
+      top: 3px; left: 3px;
+      width: 20px; height: 20px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+      transition: transform 0.2s var(--spring);
+    }
+
+    .toggle.is-on::after { transform: translateX(18px); }
+
+    /* ── Chat input ── */
+    .chat-input {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      margin-top: 8px;
+    }
+
+    .chat-input input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--ink);
+      background: transparent;
+      min-width: 0;
+    }
+
+    .chat-input input::placeholder { color: var(--ink-tertiary); }
+
+    .chat-input__btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--ink-tertiary);
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+
+    .chat-input__btn--send {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .chat-input__btn:hover { transform: translateY(-1px); }
+    .chat-input__btn:active { transform: scale(0.96); }
+
+    /* ── Insights ── */
+    .insight-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .insight-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .insight-card__val {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .insight-card__lbl {
+      font-size: 12px;
+      color: var(--ink-tertiary);
+      line-height: 1.35;
+    }
+
+    /* ── More panel ── */
+    .more-list { list-style: none; }
+
+    .more-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .more-item:hover { background: var(--bg); transform: translateY(-1px); }
+    .more-item:active { transform: scale(0.98); }
+
+    .more-item__icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--ink-secondary);
+    }
+
+    /* ── Tab bar ── */
+    .tabbar {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      display: flex;
+      align-items: stretch;
+      height: calc(var(--tab-h) + var(--safe-b));
+      padding-bottom: var(--safe-b);
+      background: rgba(255,255,255,0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .tab {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--ink-tertiary);
+      padding: 6px 0;
+      transition: color 0.15s ease;
+    }
+
+    .tab.is-active { color: var(--blue); }
+    .tab svg { width: 22px; height: 22px; stroke-width: 1.75; }
+
+    /* ── Engineering sheet ── */
+    .eng-collapsed {
+      position: absolute;
+      bottom: calc(var(--tab-h) + var(--safe-b));
+      left: 0; right: 0;
+      z-index: 15;
+      padding: 0 20px 8px;
+      pointer-events: none;
+    }
+
+    .eng-trigger {
+      pointer-events: auto;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .eng-trigger:hover { background: var(--bg); transform: translateY(-1px); }
+    .eng-trigger:active { transform: scale(0.98); }
+
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.35);
+      z-index: 100;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .overlay.is-open { opacity: 1; pointer-events: auto; }
+
+    .sheet {
+      position: fixed;
+      bottom: 0; left: 50%;
+      transform: translateX(-50%) translateY(100%);
+      width: 100%; max-width: var(--shell);
+      max-height: 82dvh;
+      background: var(--surface);
+      border-radius: 16px 16px 0 0;
+      z-index: 110;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.45s var(--spring);
+    }
+
+    .sheet.is-open { transform: translateX(-50%) translateY(0); }
+
+    .sheet__grab {
+      width: 36px; height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      margin: 10px auto 0;
+    }
+
+    .sheet__head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 20px 10px;
+    }
+
+    .sheet__title {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    .sheet__close {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--ink-secondary);
+      transition: transform 0.15s ease;
+    }
+
+    .sheet__close:active { transform: scale(0.94); }
+
+    .sheet__body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 20px 28px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .sheet-section { margin-bottom: 28px; }
+
+    .sheet-section h3 {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-tertiary);
+      margin-bottom: 12px;
+    }
+
+    /* Syntax code card */
+    .code-card {
+      background: #1e1e2e;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.65;
+      overflow-x: auto;
+    }
+
+    .code-card .k { color: #89b4fa; }
+    .code-card .s { color: #a6e3a1; }
+    .code-card .c { color: #6c7086; font-style: italic; }
+    .code-card .x { color: #f38ba8; }
+
+    .excluded-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: #991b1b;
+    }
+
+    .excluded-banner svg { stroke: #dc2626; flex-shrink: 0; }
+
+    /* Architecture vertical flow */
+    .arch-flow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      padding: 8px 0;
+    }
+
+    .arch-node {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 22px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .arch-node.on {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .arch-node.done { color: var(--ink); border-color: var(--border); }
+
+    .arch-line {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+    }
+
+    /* Production checklist */
+    .prod-list { list-style: none; }
+
+    .prod-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      font-size: 14px;
+      color: var(--ink-secondary);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .prod-item:last-child { border-bottom: none; }
+
+    .prod-check {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--green-soft);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .prod-check svg { stroke: var(--green); width: 12px; height: 12px; stroke-width: 2.5; }
+
+    /* ── Recipe updated banner (above ingredients) ── */
+    .recipe-updated-banner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 14px 0;
+      padding: 10px 12px;
+      background: var(--green-soft);
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--green);
+      animation: fadeIn 0.35s var(--ease) both;
+    }
+
+    .recipe-updated-banner.is-visible { display: flex; }
+
+    .recipe-updated-banner strong {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+    }
+
+    .recipe-updated-banner span {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .recipe-updated__dot {
+      width: 8px; height: 8px;
+      background: #34c759;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── Ingredient diff (suggestion mode) ── */
+    .ing-diff {
+      border-top: 1px solid var(--border-light);
+      animation: diffIn 0.4s var(--ease) both;
+    }
+
+    .ing-diff:first-child { border-top: none; }
+
+    @keyframes diffIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ing-diff.is-undoing {
+      animation: diffOut 0.3s var(--ease) forwards;
+    }
+
+    @keyframes diffOut {
+      to { opacity: 0; transform: translateY(-4px); max-height: 0; }
+    }
+
+    .ing-diff__inner {
+      border-left: 3px solid var(--green);
+      margin: 6px 10px;
+      border-radius: 0 12px 12px 0;
+      background: var(--green-soft);
+      overflow: hidden;
+    }
+
+    .ing-diff summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 12px 14px;
+      min-height: 44px;
+    }
+
+    .ing-diff summary::-webkit-details-marker { display: none; }
+
+    .ing-diff__collapsed {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-right: 24px;
+      position: relative;
+    }
+
+    .ing-diff__chevron {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-tertiary);
+    }
+
+    .ing-diff[open] .ing-diff__chevron { transform: translateY(-50%) rotate(180deg); }
+
+    .ing-original-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ing-original-line__name {
+      font-size: 14px;
+      color: var(--ink-tertiary);
+      text-decoration: line-through;
+    }
+
+    .ing-original-line__amt {
+      font-size: 12px;
+      color: var(--ink-tertiary);
+      text-decoration: line-through;
+    }
+
+    .badge-original {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-tertiary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .ing-diff__arrow {
+      font-size: 12px;
+      color: var(--green);
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .ing-new-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      animation: newFade 0.45s var(--ease) both;
+    }
+
+    @keyframes newFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ing-new-line__name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .ing-new-line__amt {
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .badge-ai-sub {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--green);
+      background: rgba(22,163,74,0.15);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .ing-diff__expanded {
+      padding: 0 14px 14px;
+      border-top: 1px solid rgba(22,163,74,0.15);
+      animation: accOpen 0.25s var(--ease);
+    }
+
+    .ing-diff__field {
+      margin-top: 10px;
+    }
+
+    .ing-diff__field dt {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-tertiary);
+      margin-bottom: 3px;
+    }
+
+    .ing-diff__field dd {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      line-height: 1.4;
+    }
+
+    .ing-diff__actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn-undo {
+      flex-shrink: 0;
+      min-height: 32px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-undo:active { transform: scale(0.96); }
+
+    /* ── Apply / Cancel ── */
+    .action-row {
+      display: flex;
+      gap: 10px;
+      padding: 0 18px 16px;
+    }
+
+    .btn-apply {
+      flex: 1;
+      min-height: 44px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--blue);
+      border-radius: 12px;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-apply:hover { background: var(--blue-hover); }
+    .btn-apply:active { transform: scale(0.96); }
+    .btn-apply.is-loading { opacity: 0.75; pointer-events: none; }
+    .btn-apply.is-success { background: var(--green); }
+
+    .btn-cancel {
+      min-height: 44px;
+      padding: 0 18px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      transition: transform 0.2s ease;
+    }
+
+    .btn-cancel:active { transform: scale(0.96); }
+
+    .apply-success {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--green);
+      animation: checkFade 0.35s var(--ease) both;
+    }
+
+    .apply-success.is-visible { display: flex; }
+
+    @keyframes checkFade {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .applied-msg {
+      padding: 16px 18px;
+      animation: bubbleIn 0.4s var(--ease) both;
+    }
+
+    .applied-msg__title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--green);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .applied-msg__hint {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: calc(var(--tab-h) + var(--safe-b) + 56px);
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      max-width: calc(var(--shell) - 40px);
+      width: calc(100% - 40px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 12px;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.35s var(--spring);
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast svg { stroke: #34c759; flex-shrink: 0; }
+
+    /* ── Detail modal ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 150;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-overlay.is-open { opacity: 1; pointer-events: auto; }
+
+    .detail-modal {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) scale(0.94);
+      width: calc(100% - 48px);
+      max-width: 360px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      z-index: 160;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.35s var(--spring);
+      overflow: hidden;
+    }
+
+    .detail-modal.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .detail-modal__head {
+      position: relative;
+      padding: 18px 18px 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .detail-modal__title {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    .detail-modal__body { padding: 14px 18px 18px; }
+
+    .detail-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .detail-flow__label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-tertiary);
+    }
+
+    .detail-flow__val {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .detail-flow__arrow {
+      font-size: 14px;
+      color: var(--ink-tertiary);
+      text-align: center;
+      padding: 2px 0;
+    }
+
+    .detail-meta {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .detail-meta dt {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--ink-tertiary);
+      margin-top: 8px;
+    }
+
+    .btn-modal-undo {
+      width: 100%;
+      min-height: 44px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-modal-undo:active { transform: scale(0.96); }
+
+    .detail-modal__close {
+      position: absolute;
+      top: 12px; right: 12px;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--ink-secondary);
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <header class="header">
+    <span class="header__brand">Homemade</span>
+    <span class="header__demo">Demo</span>
+  </header>
+
+  <div class="main" id="main">
+
+    <!-- RECIPE PANEL -->
+    <div class="panel is-active" id="panel-recipe" data-panel="recipe">
+      <div class="recipe-hero">
+        <p class="label">Recipe</p>
+        <h1 id="recipe-title">Creamy Tomato Soup</h1>
+        <p class="recipe-hero__meta" id="recipe-servings">4 servings</p>
+        <div class="chips" id="chips"></div>
+      </div>
+
+      <div class="card">
+        <div class="recipe-updated-banner" id="recipe-updated-banner">
+          <span class="recipe-updated__dot"></span>
+          <div>
+            <strong>Recipe updated</strong>
+            <span id="recipe-updated-count"></span>
+          </div>
+        </div>
+        <div class="card__head">Ingredients</div>
+        <ul class="ing-list" id="ing-list"></ul>
+        <button type="button" class="show-all" id="show-all" hidden>Show all ingredients</button>
+      </div>
+
+      <details class="card prep">
+        <summary>
+          Preparation
+          <svg class="icon icon--sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <ol class="prep__steps" id="steps"></ol>
+      </details>
+    </div>
+
+    <!-- ASSISTANT PANEL -->
+    <div class="panel" id="panel-assistant" data-panel="assistant">
+      <p class="label">Assistant</p>
+      <div class="chat" id="assistant-root"></div>
+    </div>
+
+    <!-- INSIGHTS PANEL -->
+    <div class="panel" id="panel-insights" data-panel="insights">
+      <p class="label">Insights</p>
+      <h2 style="font-size:22px;font-weight:700;letter-spacing:-0.4px;margin-bottom:16px;">Nutrition impact</h2>
+      <div class="insight-grid">
+        <div class="insight-card">
+          <div class="insight-card__val">−68%</div>
+          <div class="insight-card__lbl">Fat per serving vs heavy cream</div>
+        </div>
+        <div class="insight-card">
+          <div class="insight-card__val">0mg</div>
+          <div class="insight-card__lbl">Added sodium in substitute</div>
+        </div>
+        <div class="insight-card">
+          <div class="insight-card__val">High</div>
+          <div class="insight-card__lbl">Texture match confidence</div>
+        </div>
+        <div class="insight-card">
+          <div class="insight-card__val">2</div>
+          <div class="insight-card__lbl">Guidelines satisfied</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MORE PANEL -->
+    <div class="panel" id="panel-more" data-panel="more">
+      <p class="label">More</p>
+      <ul class="more-list">
+        <li class="more-item" id="open-eng-more">
+          <span class="more-item__icon">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          </span>
+          Engineering Notes
+        </li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="eng-collapsed">
+    <button type="button" class="eng-trigger" id="eng-trigger">
+      <svg class="icon icon--sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      Engineering Notes
+    </button>
+  </div>
+
+  <nav class="tabbar" role="tablist">
+    <button type="button" class="tab is-active" data-tab="recipe" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+      Recipe
+    </button>
+    <button type="button" class="tab" data-tab="assistant" role="tab">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Assistant
+    </button>
+    <button type="button" class="tab" data-tab="insights" role="tab">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      Insights
+    </button>
+    <button type="button" class="tab" data-tab="more" role="tab">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+      More
+    </button>
+  </nav>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-label="Engineering Notes">
+  <div class="sheet__grab"></div>
+  <div class="sheet__head">
+    <span class="sheet__title">Engineering Notes</span>
+    <button type="button" class="sheet__close" id="sheet-close" aria-label="Close">
+      <svg class="icon icon--sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+  <div class="sheet__body">
+    <section class="sheet-section">
+      <h3>Privacy-safe prompt</h3>
+      <div class="code-card" id="code-preview"></div>
+      <div class="excluded-banner">
+        <svg class="icon icon--sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
+        <span><strong>Patient information — NOT INCLUDED</strong></span>
+      </div>
+    </section>
+    <section class="sheet-section">
+      <h3>Architecture</h3>
+      <div class="arch-flow" id="arch-flow">
+        <span class="arch-node" data-s="tap">User</span>
+        <span class="arch-line"></span>
+        <span class="arch-node" data-s="prompt">Prompt Builder</span>
+        <span class="arch-line"></span>
+        <span class="arch-node" data-s="llm">LLM</span>
+        <span class="arch-line"></span>
+        <span class="arch-node" data-s="validate">Validator</span>
+        <span class="arch-line"></span>
+        <span class="arch-node" data-s="fallback">Fallback</span>
+      </div>
+    </section>
+    <section class="sheet-section">
+      <h3>Production notes</h3>
+      <ul class="prod-list">
+        <li class="prod-item"><span class="prod-check"><svg viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5"/></svg></span> Stateless prompts</li>
+        <li class="prod-item"><span class="prod-check"><svg viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5"/></svg></span> Retry with exponential backoff</li>
+        <li class="prod-item"><span class="prod-check"><svg viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5"/></svg></span> Fallback rules</li>
+        <li class="prod-item"><span class="prod-check"><svg viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5"/></svg></span> Rate limiting</li>
+        <li class="prod-item"><span class="prod-check"><svg viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5"/></svg></span> Prompt validation</li>
+        <li class="prod-item"><span class="prod-check"><svg viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5"/></svg></span> HIPAA review before production</li>
+      </ul>
+    </section>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg class="icon icon--sm" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+  <span id="toast-msg">Recipe updated successfully</span>
+</div>
+
+<div class="modal-overlay" id="modal-overlay"></div>
+<div class="detail-modal" id="detail-modal" role="dialog" aria-label="Substitution details">
+  <button type="button" class="detail-modal__close" id="modal-close" aria-label="Close">
+    <svg class="icon icon--sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+  </button>
+  <div class="detail-modal__head">
+    <div class="detail-modal__title">Substitution details</div>
+  </div>
+  <div class="detail-modal__body" id="modal-body"></div>
+</div>
+
+<script>
+  const VISIBLE = 6;
+  let pipeTimer = null;
+  let progressTimer = null;
+  let toastTimer = null;
+
+  const FOOD_ICONS = {
+    tomato: '<svg class="food-thumb-svg" viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="10" width="20" height="18" rx="3" fill="#e8e8e8"/><rect x="8" y="12" width="16" height="14" rx="2" fill="#d63d2a"/><ellipse cx="16" cy="22" rx="6" ry="3" fill="#c93422" opacity=".5"/><path d="M14 10V7a2 2 0 0 1 4 0v3" fill="#4a9e4a"/><ellipse cx="16" cy="7" rx="2" ry="1.5" fill="#5cb85c"/></svg>',
+    milk: '<svg class="food-thumb-svg" viewBox="0 0 32 32" aria-hidden="true"><path d="M11 6h10l3 8H8l3-8z" fill="#f0eeff"/><path d="M8 14h16v12c0 1.1-.9 2-2 2H10c-1.1 0-2-.9-2-2V14z" fill="#fff"/><rect x="10" y="16" width="12" height="7" rx="1" fill="#e8f0ff"/><path d="M14 6h4v3h-4z" fill="#c8d8f0"/></svg>',
+    yogurt: '<svg class="food-thumb-svg" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 10h14l2 4H7l2-4z" fill="#e8eef8"/><rect x="8" y="14" width="16" height="12" rx="3" fill="#fff"/><ellipse cx="16" cy="18" rx="6" ry="2" fill="#f5f8ff"/><path d="M12 22h8" stroke="#c8d4e8" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    onion: '<svg class="food-thumb-svg" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="18" rx="10" ry="9" fill="#e8d4b8"/><ellipse cx="16" cy="18" rx="7" ry="6.5" fill="#d4bc9a"/><ellipse cx="16" cy="18" rx="4" ry="3.5" fill="#c9a87e"/><path d="M13 9c0-2 1.5-3 3-3s3 1 3 3" stroke="#6b9e4a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+    garlic: '<svg class="food-thumb-svg" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="20" rx="8" ry="9" fill="#f5f2e8"/><ellipse cx="13" cy="18" rx="3" ry="5" fill="#ebe6d8"/><ellipse cx="19" cy="18" rx="3" ry="5" fill="#ebe6d8"/><path d="M16 8v4M13 9l1 3M19 9l-1 3" stroke="#d4cfc0" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    broth: '<svg class="food-thumb-svg" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="22" rx="12" ry="4" fill="#d4c4a8"/><path d="M6 14h20v8c0 2.2-4.5 4-10 4s-10-1.8-10-4v-8z" fill="#c9a86c"/><ellipse cx="16" cy="14" rx="10" ry="3" fill="#dbb978"/><path d="M12 11c1-2 2-2 4-2s3 0 4 2" stroke="#fff" stroke-width="1.2" opacity=".6" fill="none"/></svg>',
+    oil: '<svg class="food-thumb-svg" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 8h8v3h-8z" fill="#8aab5c"/><path d="M11 11h10l-1 17c0 .6-.4 1-1 1h-6c-.6 0-1-.4-1-1L11 11z" fill="#a8c46c"/><ellipse cx="16" cy="24" rx="4" ry="2" fill="#96b45a" opacity=".5"/><circle cx="16" cy="18" r="2" fill="#e8f0d0" opacity=".7"/></svg>',
+    salt: '<svg class="food-thumb-svg" viewBox="0 0 32 32" aria-hidden="true"><rect x="11" y="6" width="10" height="4" rx="1" fill="#e0e0e0"/><path d="M10 10h12l-1 16c0 .6-.5 1-1 1h-8c-.5 0-1-.4-1-1L10 10z" fill="#f5f5f5"/><circle cx="13" cy="16" r="1" fill="#ddd"/><circle cx="18" cy="19" r="1" fill="#ddd"/><circle cx="15" cy="22" r="1" fill="#ddd"/></svg>',
+    pepper: '<svg class="food-thumb-svg" viewBox="0 0 32 32" aria-hidden="true"><circle cx="14" cy="20" r="3" fill="#2a2a2a"/><circle cx="18" cy="17" r="2.5" fill="#3d3d3d"/><circle cx="16" cy="23" r="2" fill="#1a1a1a"/><circle cx="20" cy="21" r="2" fill="#333"/><ellipse cx="16" cy="12" rx="3" ry="2" fill="#6b4a2a"/></svg>',
+    herb: '<svg class="food-thumb-svg" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 26V14" stroke="#5a9e4a" stroke-width="2" stroke-linecap="round"/><path d="M16 18c-4-6-8-4-8-8s4-2 8 2M16 16c4-6 8-4 8-8s-4-2-8 2" stroke="#6cb85c" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="16" cy="26" rx="6" ry="2" fill="#8ed48e" opacity=".4"/></svg>'
+  };
+
+  function iconKeyForName(name, fallback) {
+    var n = (name || "").toLowerCase();
+    if (n.indexOf("tomato") >= 0) return "tomato";
+    if (n.indexOf("yogurt") >= 0) return "yogurt";
+    if (n.indexOf("cream") >= 0 || n.indexOf("milk") >= 0) return "milk";
+    if (n.indexOf("onion") >= 0 || n.indexOf("shallot") >= 0) return "onion";
+    if (n.indexOf("garlic") >= 0) return "garlic";
+    if (n.indexOf("broth") >= 0) return "broth";
+    if (n.indexOf("oil") >= 0) return "oil";
+    if (n.indexOf("salt") >= 0) return "salt";
+    if (n.indexOf("pepper") >= 0) return "pepper";
+    if (n.indexOf("herb") >= 0) return "herb";
+    return fallback || "herb";
+  }
+
+  function ingredientThumb(key) {
+    var k = FOOD_ICONS[key] ? key : "herb";
+    return '<span class="ing-thumb ing-thumb--' + k + '">' + FOOD_ICONS[k] + '</span>';
+  }
+
+  function thumbForItem(itemName, fallbackKey) {
+    return ingredientThumb(iconKeyForName(itemName, fallbackKey));
+  }
+
+  const state = {
+    recipe: {
+      title: "Creamy Tomato Soup",
+      servings: 4,
+      dietary_guidelines: ["Low-fat", "Low-sodium"],
+      ingredients: [
+        { id: "ing-0", item: "canned crushed tomatoes", amount: "28 oz", icon: "tomato" },
+        { id: "ing-1", item: "heavy cream", amount: "1/2 cup", icon: "milk" },
+        { id: "ing-2", item: "onion", amount: "1 medium, diced", icon: "onion" },
+        { id: "ing-3", item: "garlic", amount: "3 cloves, minced", icon: "garlic" },
+        { id: "ing-4", item: "vegetable broth", amount: "2 cups", icon: "broth" },
+        { id: "ing-5", item: "olive oil", amount: "1 tbsp", icon: "oil" },
+        { id: "ing-6", item: "salt", amount: "1/2 tsp", icon: "salt" },
+        { id: "ing-7", item: "black pepper", amount: "1/4 tsp", icon: "pepper" }
+      ],
+      steps: [
+        "Heat olive oil in a large pot over medium heat.",
+        "Add onion and garlic; sauté until softened, about 5 minutes.",
+        "Add crushed tomatoes and vegetable broth; bring to a simmer.",
+        "Stir in heavy cream; simmer 10 minutes.",
+        "Season with salt and pepper. Blend until smooth and serve."
+      ]
+    },
+    selectedIngredient: null,
+    pendingSuggestion: null,
+    appliedSubstitutions: {},
+    assistant: {
+      phase: "idle",
+      applyPhase: null,
+      userMessage: "",
+      progressStep: 0,
+      lastApplied: null
+    },
+    ui: {
+      showAllIngredients: false,
+      forceFallback: false,
+      detailModalId: null,
+      expandedIngredients: {},
+      justAppliedId: null
+    }
+  };
+
+  function substitutionCount() {
+    return Object.keys(state.appliedSubstitutions).length;
+  }
+
+  function getIngredient(id) {
+    return state.recipe.ingredients.find(function (i) { return i.id === id; });
+  }
+
+  function hasSubstitution(id) {
+    return !!state.appliedSubstitutions[id];
+  }
+
+  function getSubstitutionRecord(id) {
+    return state.appliedSubstitutions[id] || null;
+  }
+
+  function buildPrompt(ingredient, recipe) {
+    return {
+      recipe: recipe.title,
+      ingredient: ingredient.item,
+      amount: ingredient.amount,
+      dietary_guidelines: recipe.dietary_guidelines,
+      excluded: ["patient_name", "personal_identifiers", "health_records"]
+    };
+  }
+
+  function getFallbackSubstitution(ingredient) {
+    var map = {
+      "heavy cream": {
+        substituteItem: "Evaporated skim milk",
+        ratio: "1/2 cup → 1/2 cup",
+        why: "Lower fat while maintaining creaminess."
+      },
+      "salt": {
+        substituteItem: "Dried herb blend",
+        ratio: "1/4 tsp → 1/2 tsp",
+        why: "Adds flavor without added sodium."
+      },
+      "vegetable broth": {
+        substituteItem: "Unsalted vegetable broth",
+        ratio: "2 cups → 2 cups",
+        why: "Same volume with no added sodium."
+      },
+      "canned crushed tomatoes": {
+        substituteItem: "No-salt-added crushed tomatoes",
+        ratio: "28 oz → 28 oz",
+        why: "Same texture and volume with lower sodium."
+      }
+    };
+    var fb = map[ingredient.item] || {
+      substituteItem: "Guideline-safe alternative",
+      ratio: ingredient.amount + " → " + ingredient.amount,
+      why: "Meets dietary guidelines for this recipe."
+    };
+    return {
+      title: fb.substituteItem,
+      substituteItem: fb.substituteItem,
+      ratio: fb.ratio,
+      why: fb.why,
+      source: "fallback"
+    };
+  }
+
+  function validateLLMResponse(r) {
+    if (!r || typeof r !== "object") return false;
+    return ["title", "substituteItem", "ratio", "why"].every(function (k) {
+      return typeof r[k] === "string" && r[k].trim().length > 0;
+    });
+  }
+
+  function simulateLLMSubstitution(prompt, shouldFail) {
+    var ing = getIngredient(state.selectedIngredient);
+    return new Promise(function (resolve, reject) {
+      setTimeout(function () {
+        if (shouldFail) reject(new Error("timeout"));
+        else if (ing.item === "heavy cream") {
+          resolve({
+            title: "Plain non-fat Greek yogurt",
+            substituteItem: "Plain non-fat Greek yogurt",
+            ratio: "1/2 cup → 1/2 cup",
+            why: "Lower fat with similar body; choose unsalted varieties for low-sodium compliance.",
+            source: "ai"
+          });
+        } else if (ing.item === "salt") {
+          resolve({
+            title: "Dried herb blend",
+            substituteItem: "Dried herb blend",
+            ratio: "1/4 tsp → 1/2 tsp",
+            why: "Boosts flavor without adding sodium.",
+            source: "ai"
+          });
+        }         else if (ing.item === "vegetable broth") {
+          resolve({
+            title: "Unsalted vegetable broth",
+            substituteItem: "Unsalted vegetable broth",
+            ratio: "2 cups → 2 cups",
+            why: "Same body and volume with no added sodium.",
+            source: "ai"
+          });
+        } else if (ing.item === "canned crushed tomatoes") {
+          resolve({
+            title: "No-salt-added crushed tomatoes",
+            substituteItem: "No-salt-added crushed tomatoes",
+            ratio: "28 oz → 28 oz",
+            why: "Same texture and volume with lower sodium.",
+            source: "ai"
+          });
+        } else if (ing.item === "onion") {
+          resolve({
+            title: "Shallots",
+            substituteItem: "Shallots",
+            ratio: "1 medium → 2 medium shallots",
+            why: "Milder flavor, similar aromatic base.",
+            source: "ai"
+          });
+        } else {
+          resolve({
+            title: "Low-sodium pantry substitute",
+            substituteItem: "Low-sodium " + ing.item,
+            ratio: ing.amount + " → " + ing.amount,
+            why: "Comparable role with guideline-friendly nutrition profile.",
+            source: "ai"
+          });
+        }
+      }, 2000);
+    });
+  }
+
+  function renderSubstitution(result) {
+    var ing = getIngredient(state.selectedIngredient);
+    state.pendingSuggestion = {
+      ingredientId: state.selectedIngredient,
+      originalItem: ing.item,
+      originalAmount: ing.amount,
+      title: result.substituteItem,
+      substituteItem: result.substituteItem,
+      ratio: result.ratio,
+      why: result.why,
+      source: result.source
+    };
+    state.assistant.phase = "suggestion";
+    renderAssistant();
+  }
+
+  function updateIngredient(id, record) {
+    var ing = getIngredient(id);
+    if (!ing) return;
+    ing.substitution = record;
+    state.appliedSubstitutions[id] = record;
+  }
+
+  function applySubstitution() {
+    if (!state.pendingSuggestion || state.assistant.applyPhase === "loading") return;
+    state.assistant.applyPhase = "loading";
+    renderAssistant();
+
+    setTimeout(function () {
+      var pending = state.pendingSuggestion;
+      var ing = getIngredient(pending.ingredientId);
+      var record = {
+        id: ing.id,
+        originalItem: ing.item,
+        currentItem: pending.substituteItem,
+        originalAmount: ing.amount,
+        currentAmount: ing.amount,
+        substituted: true,
+        reason: pending.why,
+        ratio: pending.ratio,
+        source: pending.source,
+        appliedBy: "AI Assistant",
+        appliedAt: Date.now()
+      };
+
+      updateIngredient(pending.ingredientId, record);
+
+      var appliedId = pending.ingredientId;
+      state.assistant.lastApplied = {
+        ingredientId: appliedId,
+        originalItem: ing.item,
+        currentItem: pending.substituteItem
+      };
+      state.assistant.phase = "applied";
+      state.assistant.applyPhase = "success";
+      state.ui.justAppliedId = appliedId;
+      state.pendingSuggestion = null;
+      state.selectedIngredient = null;
+
+      renderAssistant();
+      renderRecipe();
+      showToast("Recipe updated successfully");
+      switchTab("recipe");
+
+      setTimeout(function () {
+        var el = document.querySelector('[data-ing-id="' + appliedId + '"]');
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 120);
+
+      setTimeout(function () {
+        state.assistant.applyPhase = null;
+        state.ui.justAppliedId = null;
+        renderAssistant();
+      }, 1500);
+    }, 650);
+  }
+
+  function undoSubstitution(id) {
+    if (!state.appliedSubstitutions[id]) return;
+    var ing = getIngredient(id);
+    var row = document.querySelector('[data-ing-id="' + id + '"]');
+    if (row) row.classList.add("is-undoing");
+
+    setTimeout(function () {
+      delete state.appliedSubstitutions[id];
+      if (ing) delete ing.substitution;
+      closeDetailModal();
+      renderRecipe();
+      showToast("Substitution undone");
+    }, 280);
+  }
+
+  function cancelSuggestion() {
+    state.pendingSuggestion = null;
+    state.assistant.phase = "idle";
+    state.assistant.applyPhase = null;
+    state.selectedIngredient = null;
+    renderAssistant();
+    renderRecipe();
+  }
+
+  function showToast(message) {
+    var toast = document.getElementById("toast");
+    document.getElementById("toast-msg").textContent = message;
+    toast.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toast.classList.remove("is-visible");
+    }, 2000);
+  }
+
+  function userMessageFor(ing) {
+    if (ing.item === "heavy cream") {
+      return "I don't have heavy cream for this soup.<br>What can I swap?";
+    }
+    return "I don't have " + ing.item + ".<br>What can I swap?";
+  }
+
+  function parseSubstituteName(title) {
+    return title.replace(/^Use\s+/i, "").replace(/\.$/, "");
+  }
+
+  function renderSubstitutionRow(ing, sub) {
+    var isJustApplied = state.ui.justAppliedId === ing.id;
+    var isExpanded = state.ui.expandedIngredients[ing.id];
+
+    var li = document.createElement("li");
+    li.className = "ing-diff" + (isJustApplied ? " ing-diff--new" : "");
+    li.dataset.ingId = ing.id;
+
+    var details = document.createElement("details");
+    details.className = "ing-diff__inner";
+    if (isExpanded) details.open = true;
+
+    details.addEventListener("toggle", function () {
+      state.ui.expandedIngredients[ing.id] = details.open;
+    });
+
+    var summary = document.createElement("summary");
+    summary.innerHTML =
+      '<div class="ing-diff__collapsed">' +
+        '<svg class="icon icon--sm ing-diff__chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>' +
+        '<div class="ing-diff__icons">' +
+          thumbForItem(sub.originalItem, ing.icon) +
+          '<span class="ing-diff__icon-arrow">→</span>' +
+          thumbForItem(sub.currentItem, ing.icon) +
+        '</div>' +
+        '<div class="ing-original-line">' +
+          '<span class="ing-original-line__name">' + sub.originalItem + '</span>' +
+          '<span class="ing-original-line__amt">' + sub.originalAmount + '</span>' +
+          '<span class="badge-original">Original</span>' +
+        '</div>' +
+        '<div class="ing-diff__arrow">↓</div>' +
+        '<div class="ing-new-line">' +
+          '<span class="ing-new-line__name">' + sub.currentItem + '</span>' +
+          '<span class="ing-new-line__amt">' + sub.currentAmount + '</span>' +
+          '<span class="badge-ai-sub">AI Substitute</span>' +
+        '</div>' +
+      '</div>';
+
+    var expanded = document.createElement("div");
+    expanded.className = "ing-diff__expanded";
+    expanded.innerHTML =
+      '<dl>' +
+        '<div class="ing-diff__field"><dt>Original</dt><dd>' + sub.originalItem + '</dd></div>' +
+        '<div class="ing-diff__field"><dt style="text-align:center">↓</dt><dd></dd></div>' +
+        '<div class="ing-diff__field"><dt>New</dt><dd>' + sub.currentItem + '</dd></div>' +
+        '<div class="ing-diff__field"><dt>Ratio</dt><dd>' + sub.ratio + '</dd></div>' +
+        '<div class="ing-diff__field"><dt>Reason</dt><dd>' + sub.reason + '</dd></div>' +
+        '<div class="ing-diff__field"><dt>Applied</dt><dd>Just now</dd></div>' +
+      '</dl>' +
+      '<div class="ing-diff__actions">' +
+        '<button type="button" class="btn-undo" data-undo="' + ing.id + '">Undo</button>' +
+      '</div>';
+
+    expanded.querySelector("[data-undo]").addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      undoSubstitution(ing.id);
+    });
+
+    details.appendChild(summary);
+    details.appendChild(expanded);
+    li.appendChild(details);
+    return li;
+  }
+
+  function renderRecipe() {
+    document.getElementById("recipe-title").textContent = state.recipe.title;
+    document.getElementById("recipe-servings").textContent = state.recipe.servings + " servings";
+
+    var count = substitutionCount();
+    var banner = document.getElementById("recipe-updated-banner");
+    var countEl = document.getElementById("recipe-updated-count");
+    banner.classList.toggle("is-visible", count > 0);
+    if (count > 0) {
+      countEl.textContent = count === 1
+        ? "1 substitution applied"
+        : count + " substitutions applied";
+    }
+
+    var chips = document.getElementById("chips");
+    chips.innerHTML = "";
+    state.recipe.dietary_guidelines.forEach(function (g) {
+      var c = document.createElement("span");
+      c.className = "chip";
+      c.textContent = g;
+      chips.appendChild(c);
+    });
+
+    var list = document.getElementById("ing-list");
+    list.innerHTML = "";
+    var hiddenWrap = null;
+
+    state.recipe.ingredients.forEach(function (ing, idx) {
+      var sub = getSubstitutionRecord(ing.id);
+      var isHidden = idx >= VISIBLE && !state.ui.showAllIngredients;
+      var isSelected = state.selectedIngredient === ing.id && !sub;
+
+      if (idx >= VISIBLE && !hiddenWrap) {
+        hiddenWrap = document.createElement("div");
+        hiddenWrap.className = "ing-hidden" + (state.ui.showAllIngredients ? " is-visible" : "");
+        hiddenWrap.id = "ing-extra";
+        list.appendChild(hiddenWrap);
+      }
+
+      var li;
+      if (sub) {
+        li = renderSubstitutionRow(ing, sub);
+      } else {
+        li = document.createElement("li");
+        li.className = "ing-row" + (isSelected ? " ing-row--selected" : "");
+        li.dataset.ingId = ing.id;
+
+        var iconKey = FOOD_ICONS[ing.icon] ? ing.icon : "herb";
+        var iconWrap = document.createElement("span");
+        iconWrap.className = "ing-thumb ing-thumb--" + iconKey;
+        iconWrap.innerHTML = FOOD_ICONS[iconKey];
+
+        var body = document.createElement("div");
+        body.className = "ing-row__body";
+        body.innerHTML =
+          '<div class="ing-row__name">' + ing.item + '</div>' +
+          '<div class="ing-row__amt">' + ing.amount + '</div>';
+
+        li.appendChild(iconWrap);
+        li.appendChild(body);
+
+        if (!state.pendingSuggestion || state.pendingSuggestion.ingredientId !== ing.id) {
+          var swapBtn = document.createElement("button");
+          swapBtn.type = "button";
+          swapBtn.className = "btn-swap";
+          swapBtn.textContent = "Swap";
+          swapBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            startSwap(ing.id);
+          });
+          li.appendChild(swapBtn);
+        }
+      }
+
+      if (idx >= VISIBLE) hiddenWrap.appendChild(li);
+      else list.appendChild(li);
+    });
+
+    document.getElementById("show-all").hidden =
+      state.ui.showAllIngredients || state.recipe.ingredients.length <= VISIBLE;
+
+    var steps = document.getElementById("steps");
+    steps.innerHTML = "";
+    state.recipe.steps.forEach(function (s) {
+      var li = document.createElement("li");
+      li.textContent = s;
+      steps.appendChild(li);
+    });
+  }
+
+  function renderAssistant() {
+    var root = document.getElementById("assistant-root");
+    root.innerHTML = "";
+    var ing = state.selectedIngredient ? getIngredient(state.selectedIngredient) : null;
+
+    if (state.assistant.userMessage && (ing || state.assistant.phase === "applied")) {
+      var userBubble = document.createElement("div");
+      userBubble.className = "bubble bubble--user";
+      userBubble.style.alignSelf = "flex-end";
+      userBubble.style.marginLeft = "auto";
+      userBubble.innerHTML = state.assistant.userMessage;
+      root.appendChild(userBubble);
+    }
+
+    if (state.assistant.phase === "loading") {
+      var steps = ["read", "fat", "sodium"];
+      var labels = ["Reading recipe", "Applying low-fat guideline", "Checking sodium"];
+      var prog = document.createElement("div");
+      prog.className = "progress-card is-visible";
+      var ul = document.createElement("ul");
+      ul.className = "progress-list";
+      steps.forEach(function (s, i) {
+        var li = document.createElement("li");
+        li.className = "progress-item";
+        li.dataset.step = s;
+        if (i < state.assistant.progressStep) li.classList.add("is-done");
+        else if (i === state.assistant.progressStep) li.classList.add("is-active");
+        li.innerHTML = '<span class="progress-check">' +
+          (i < state.assistant.progressStep ? '<svg class="icon icon--sm" viewBox="0 0 24 24" style="display:block"><path d="M20 6 9 17l-5-5"/></svg>' : '') +
+          '</span>' + labels[i];
+        ul.appendChild(li);
+      });
+      prog.appendChild(ul);
+      root.appendChild(prog);
+    }
+
+    if (state.assistant.phase === "suggestion" && state.pendingSuggestion) {
+      var p = state.pendingSuggestion;
+      var origIng = getIngredient(p.ingredientId);
+      var origThumb = thumbForItem(p.originalItem, origIng ? origIng.icon : "herb");
+      var newThumb = thumbForItem(p.substituteItem, origIng ? origIng.icon : "herb");
+      var card = document.createElement("div");
+      card.className = "response-card is-visible";
+      var badgeClass = p.source === "ai" ? "badge" : "badge badge--fallback";
+      var badgeText = p.source === "ai" ? "AI Suggestion" : "Fallback Rule";
+      var applyLabel = state.assistant.applyPhase === "loading"
+        ? "Applying…"
+        : state.assistant.applyPhase === "success"
+          ? "✓ Substitution applied"
+          : "Apply substitution";
+
+      card.innerHTML =
+        '<div class="response-card__top">' +
+          '<div class="response-card__main">' +
+            '<span class="' + badgeClass + '">' + badgeText + '</span>' +
+            '<p class="response-card__title">Recommended swap</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="suggest-swap">' +
+          '<div class="suggest-swap__row suggest-swap__row--orig">' +
+            '<div class="suggest-swap__row-inner">' + origThumb +
+            '<div><span class="suggest-swap__label">Replacing</span>' +
+            '<div class="suggest-swap__name">' + p.originalItem + '</div>' +
+            '<div class="suggest-swap__amt">' + p.originalAmount + '</div></div></div>' +
+          '</div>' +
+          '<div class="suggest-swap__arrow">↓</div>' +
+          '<div class="suggest-swap__row suggest-swap__row--new">' +
+            '<div class="suggest-swap__row-inner">' + newThumb +
+            '<div><span class="suggest-swap__label">Use instead</span>' +
+            '<div class="suggest-swap__name">' + p.substituteItem + '</div>' +
+            '<div class="suggest-swap__amt">' + p.originalAmount + '</div></div></div>' +
+          '</div>' +
+        '</div>' +
+        '<dl class="response-card__section">' +
+          '<dt>Ratio</dt><dd>' + p.ratio + '</dd>' +
+          '<dt>Why</dt><dd>' + p.why + '</dd>' +
+        '</dl>' +
+        '<div class="benefits">' +
+          '<span class="benefit-pill"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg> Lower fat</span>' +
+          '<span class="benefit-pill"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg> No added sodium</span>' +
+          '<span class="benefit-pill"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg> Creamy texture</span>' +
+        '</div>';
+
+      if (state.assistant.applyPhase === "success") {
+        var success = document.createElement("div");
+        success.className = "apply-success is-visible";
+        success.innerHTML = '<svg class="icon icon--sm" viewBox="0 0 24 24" style="stroke:var(--green)"><path d="M20 6 9 17l-5-5"/></svg> Substitution applied';
+        card.appendChild(success);
+      } else {
+        var actions = document.createElement("div");
+        actions.className = "action-row";
+        var applyBtn = document.createElement("button");
+        applyBtn.type = "button";
+        applyBtn.className = "btn-apply" + (state.assistant.applyPhase === "loading" ? " is-loading" : "");
+        applyBtn.textContent = applyLabel;
+        if (state.assistant.applyPhase !== "loading") {
+          applyBtn.addEventListener("click", applySubstitution);
+        }
+        var cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "btn-cancel";
+        cancelBtn.textContent = "Cancel";
+        cancelBtn.addEventListener("click", cancelSuggestion);
+        actions.appendChild(applyBtn);
+        actions.appendChild(cancelBtn);
+        card.appendChild(actions);
+      }
+      root.appendChild(card);
+    }
+
+    if (state.assistant.phase === "applied" && state.assistant.lastApplied) {
+      var la = state.assistant.lastApplied;
+      var applied = document.createElement("div");
+      applied.className = "response-card is-visible";
+      applied.innerHTML =
+        '<div class="applied-msg">' +
+          '<div class="applied-msg__title"><svg class="icon icon--sm" viewBox="0 0 24 24" style="stroke:var(--green)"><path d="M20 6 9 17l-5-5"/></svg> Applied to recipe</div>' +
+          '<p class="applied-msg__hint"><strong>' + la.currentItem + '</strong> has replaced <strong>' + la.originalItem + '</strong>.</p>' +
+          '<p class="applied-msg__hint" style="margin-top:8px">Tap the ingredient in the recipe to view details or undo.</p>' +
+        '</div>';
+      root.appendChild(applied);
+    }
+
+    if (state.assistant.phase === "idle" && !ing) {
+      var hint = document.createElement("div");
+      hint.className = "bubble bubble--assist-plain";
+      hint.textContent = "Tap Swap on any ingredient to get a guideline-safe substitute.";
+      root.appendChild(hint);
+    }
+
+    var fallbackRow = document.createElement("div");
+    fallbackRow.className = "fallback-row";
+    fallbackRow.innerHTML = '<span>Force fallback mode</span>';
+    var toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "toggle" + (state.ui.forceFallback ? " is-on" : "");
+    toggle.setAttribute("role", "switch");
+    toggle.setAttribute("aria-checked", state.ui.forceFallback);
+    toggle.addEventListener("click", function () {
+      state.ui.forceFallback = !state.ui.forceFallback;
+      renderAssistant();
+    });
+    fallbackRow.appendChild(toggle);
+    root.appendChild(fallbackRow);
+
+    var chatInput = document.createElement("div");
+    chatInput.className = "chat-input";
+    chatInput.innerHTML =
+      '<button type="button" class="chat-input__btn" aria-label="Microphone"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></button>' +
+      '<input type="text" placeholder="Ask a follow-up…" readonly tabindex="-1">' +
+      '<button type="button" class="chat-input__btn chat-input__btn--send" aria-label="Send"><svg class="icon icon--sm" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>';
+    root.appendChild(chatInput);
+  }
+
+  function renderCodePreview(prompt) {
+    var el = document.getElementById("code-preview");
+    if (!el) return;
+    el.innerHTML =
+      '<span class="c">// privacy-safe prompt</span>\n' +
+      '<span class="k">recipe</span>: <span class="s">"' + prompt.recipe + '"</span>\n' +
+      '<span class="k">ingredient</span>: <span class="s">"' + prompt.ingredient + '"</span>\n' +
+      '<span class="k">dietary_guidelines</span>: [<span class="s">"' + prompt.dietary_guidelines.join('", "') + '"</span>]\n' +
+      '<span class="x">patient_information</span>: <span class="c">NOT_INCLUDED</span>';
+  }
+
+  function setProgress(step) {
+    var order = ["read", "fat", "sodium"];
+    var idx = order.indexOf(step);
+    document.querySelectorAll(".progress-item").forEach(function (el) {
+      var i = order.indexOf(el.dataset.step);
+      el.classList.remove("is-active", "is-done");
+      if (i < idx) el.classList.add("is-done");
+      else if (i === idx) el.classList.add("is-active");
+    });
+  }
+
+  function runProgress() {
+    var steps = ["read", "fat", "sodium"];
+    var i = 0;
+    state.assistant.progressStep = 0;
+    clearInterval(progressTimer);
+    renderAssistant();
+    progressTimer = setInterval(function () {
+      i++;
+      if (i < steps.length) {
+        state.assistant.progressStep = i;
+        renderAssistant();
+      } else clearInterval(progressTimer);
+    }, 580);
+  }
+
+  function setArch(step) {
+    var order = ["tap", "prompt", "llm", "validate", "fallback"];
+    var idx = order.indexOf(step);
+    document.querySelectorAll(".arch-node").forEach(function (n) {
+      var ni = order.indexOf(n.dataset.s);
+      n.classList.remove("on", "done");
+      if (ni < idx) n.classList.add("done");
+      else if (ni === idx) n.classList.add("on");
+    });
+  }
+
+  function runArch() {
+    var steps = ["tap", "prompt", "llm", "validate", "fallback"];
+    var i = 0;
+    clearInterval(pipeTimer);
+    setArch(steps[0]);
+    pipeTimer = setInterval(function () {
+      i++;
+      if (i < steps.length) setArch(steps[i]);
+      else clearInterval(pipeTimer);
+    }, 450);
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll(".tab").forEach(function (t) {
+      t.classList.toggle("is-active", t.dataset.tab === name);
+      t.setAttribute("aria-selected", t.dataset.tab === name);
+    });
+    document.querySelectorAll(".panel").forEach(function (p) {
+      p.classList.toggle("is-active", p.dataset.panel === name);
+    });
+    document.getElementById("main").scrollTop = 0;
+  }
+
+  async function startSwap(ingredientId) {
+    if (state.assistant.phase === "loading") return;
+    var ing = getIngredient(ingredientId);
+    if (!ing || hasSubstitution(ingredientId)) return;
+
+    state.selectedIngredient = ingredientId;
+    state.pendingSuggestion = null;
+    state.assistant.phase = "loading";
+    state.assistant.applyPhase = null;
+    state.assistant.progressStep = 0;
+    state.assistant.userMessage = userMessageFor(ing);
+
+    renderRecipe();
+    renderAssistant();
+    switchTab("assistant");
+
+    var prompt = buildPrompt(ing, state.recipe);
+    renderCodePreview(prompt);
+    runProgress();
+    runArch();
+
+    try {
+      setArch("llm");
+      var result = await simulateLLMSubstitution(prompt, state.ui.forceFallback);
+      setArch("validate");
+      if (!validateLLMResponse(result)) throw new Error("invalid");
+      if (!result.substituteItem) result.substituteItem = parseSubstituteName(result.title);
+    } catch (e) {
+      setArch("fallback");
+      result = getFallbackSubstitution(ing);
+    }
+
+    renderSubstitution(result);
+  }
+
+  function openDetailModal(id) {
+    var sub = getSubstitutionRecord(id);
+    if (!sub) return;
+    state.ui.expandedIngredients[id] = true;
+    renderRecipe();
+    var row = document.querySelector('[data-ing-id="' + id + '"] details');
+    if (row) row.open = true;
+  }
+
+  function closeDetailModal() {
+    state.ui.detailModalId = null;
+    document.getElementById("modal-overlay").classList.remove("is-open");
+    document.getElementById("detail-modal").classList.remove("is-open");
+  }
+
+  document.querySelectorAll(".tab").forEach(function (tab) {
+    tab.addEventListener("click", function () { switchTab(tab.dataset.tab); });
+  });
+
+  document.getElementById("show-all").addEventListener("click", function () {
+    state.ui.showAllIngredients = true;
+    renderRecipe();
+  });
+
+  var sheet = document.getElementById("sheet");
+  var overlay = document.getElementById("overlay");
+
+  function openSheet() {
+    sheet.classList.add("is-open");
+    overlay.classList.add("is-open");
+  }
+
+  function closeSheet() {
+    sheet.classList.remove("is-open");
+    overlay.classList.remove("is-open");
+  }
+
+  document.getElementById("eng-trigger").addEventListener("click", openSheet);
+  document.getElementById("open-eng-more").addEventListener("click", openSheet);
+  document.getElementById("sheet-close").addEventListener("click", closeSheet);
+  overlay.addEventListener("click", closeSheet);
+  document.getElementById("modal-overlay").addEventListener("click", closeDetailModal);
+  document.getElementById("modal-close").addEventListener("click", closeDetailModal);
+
+  renderRecipe();
+  renderAssistant();
+  renderCodePreview(buildPrompt(state.recipe.ingredients[1], state.recipe));
+</script>
+</body>
+</html>
